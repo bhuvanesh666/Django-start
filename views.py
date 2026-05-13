@@ -1,7 +1,8 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from .models import demotable
 
 def home(request):
-    return render(request,'home.html')  
+    return render(request,'home.html', {'all': demotable.objects.all()})
 
 def about(request):
     return render(request,'about.html') 
@@ -17,8 +18,13 @@ def postdata(request):
     if request.method == "POST":
         name = request.POST.get("name")
         age = request.POST.get("age")
-        d={"name": name, "age": age}
-        return render(request,'home.html',d)
+        demotable.objects.create(name=name, age=age)
+        return redirect('/home/')
     
     return render(request,'contact.html')
 
+def all(request):
+    a = demotable.objects.all()
+    d={"all": a}
+    print(a)
+    return render(request,'home.html',d)

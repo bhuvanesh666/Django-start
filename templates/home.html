@@ -6,13 +6,19 @@
     <title>Home Page</title>
 </head>
 <body>
-    <h1>Home Page</h1>
+   
 
-    <h2>Submitted Data:</h2>
-    <p>Name: {{ name }}</p>
-    <p>Age: {{ age }}</p>
-
-
-    <h2>Submit Data:</h2>
+<table>
+    <tr>
+        <th>Name</th>
+        <th>Age</th>
+    </tr>
+    {% for i in all %}
+    <tr>
+        <td>{{ i.name }}</td>
+        <td>{{ i.age }}</td>
+    </tr>
+    {% endfor %}
+</table>
 </body>
 </html>
