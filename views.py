@@ -28,3 +28,34 @@ def all(request):
     d={"all": a}
     print(a)
     return render(request,'home.html',d)
+
+def search(request):
+    name=request.GET["name"]
+    a=demotable.objects.filter(name=name).values
+    d={"all":a}
+    print(a)
+    return render(request,"home.html",d)
+
+def deletes(id):
+    demotable.objects.filter(id=id).delete()
+    return redirect('all')
+
+def update(request, id):
+    obj = demotable.objects.get(id=id)
+    if request.method == "POST":
+        name = request.POST.get("name")
+        age = request.POST.get("age")
+        obj.name = name
+        obj.age = age
+        obj.save()
+        return redirect('home')
+    
+    return render(request, 'update.html', {'obj': obj})
+
+
+
+
+
+
+
+

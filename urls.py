@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path
-from .views import home, about,getdata,postdata,all
+from .views import home, about,getdata,postdata,all,search,deletes,update
 
 urlpatterns = [
    
@@ -8,5 +8,15 @@ urlpatterns = [
     path('about/', about),
     path('getdata/', getdata),
     path('postdata/', postdata),
-    path('all/', all),
+    path('search/', search, name='search'),
+    path('all/',all, name='all'),
+    path('delete/<int:id>/',deletes, name='delete'),
+    path('update/<int:id>/', update, name='update'),
 ]
+
+
+
+
+
+
+

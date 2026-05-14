@@ -6,7 +6,11 @@
     <title>Home Page</title>
 </head>
 <body>
-   
+   <form action="/search" method="get">
+    <input type="text" name="name" placeholder="Enter name">
+    <button type="submit">Search</button>
+</form>
+
 
 <table>
     <tr>
@@ -17,6 +21,7 @@
     <tr>
         <td>{{ i.name }}</td>
         <td>{{ i.age }}</td>
+        <td> <a href="{% url 'delete' i.id %}">delete</a> | <a href="{% url 'update' i.id %}">update</a></td>
     </tr>
     {% endfor %}
 </table>
