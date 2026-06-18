@@ -10,18 +10,25 @@
     <input type="text" name="name" placeholder="Enter name">
     <button type="submit">Search</button>
 </form>
-
-
 <table>
+{% if user.is_authenticated %}
+<h3>welcome - {{username}}</h3>
+    <a href="/logout">Logout</a>
+{% else %}
+    <h3>Please Login</h3>
+    <a href="/login">Login</a>
+{% endif %}
     <tr>
-        <th>Name</th>
-        <th>Age</th>
+        <th>name</th>
+        <th>age</th>
     </tr>
     {% for i in all %}
     <tr>
         <td>{{ i.name }}</td>
         <td>{{ i.age }}</td>
-        <td> <a href="{% url 'delete' i.id %}">delete</a> | <a href="{% url 'update' i.id %}">update</a></td>
+        <td> <a href="{% url 'delete' i.id %}">delete</a></td>
+        <td> <a href="{% url 'update_student' i.id %}">edit</a></td>
+       
     </tr>
     {% endfor %}
 </table>

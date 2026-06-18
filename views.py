@@ -1,5 +1,9 @@
-from django.shortcuts import render, redirect
+
+
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import demotable
+from .models import Photo,addtocard
+from .forms import StudentForm
 
 def home(request):
     return render(request,'home.html', {'all': demotable.objects.all()})
@@ -31,27 +35,140 @@ def all(request):
 
 def search(request):
     name=request.GET["name"]
-    a=demotable.objects.filter(name=name).values
+    a=demotable.objects.filter(name=name).values()
     d={"all":a}
     print(a)
     return render(request,"home.html",d)
 
-def deletes(id):
+def deletes(request,id):
     demotable.objects.filter(id=id).delete()
-    return redirect('all')
-
-def update(request, id):
-    obj = demotable.objects.get(id=id)
-    if request.method == "POST":
-        name = request.POST.get("name")
-        age = request.POST.get("age")
-        obj.name = name
-        obj.age = age
-        obj.save()
-        return redirect('home')
+    return redirect(all)
     
-    return render(request, 'update.html', {'obj': obj})
+def updates(request,id):
+    ob=demotable.objects.get(id=id)
+    if request.method=="POST":
+        name=request.POST.get("name")
+        age=request.POST.get("age")
+        ob.name=name
+        ob.age=age
+        ob.save()
+        return redirect('all')
 
+    return render(request,"contact.html",{"ob":ob})
+
+
+
+
+def add_student(request): 
+    if request.method == 'POST': 
+        form = StudentForm(request.POST) 
+        if form.is_valid(): 
+            form.save() 
+            return redirect('all') 
+    else: 
+        form = StudentForm() 
+    return render(request, 'add_student.html', {'form': form})
+
+
+def update_student(request, id): 
+    student = get_object_or_404(demotable, id=id) 
+    if request.method == 'POST': 
+        form = StudentForm(request.POST, instance=student) 
+        if form.is_valid(): 
+            form.save() 
+            return redirect(all) 
+    else: 
+        form = StudentForm(instance=student) 
+        return render(request, 'update_student.html', {'form': form})
+
+
+def upload_photo(request):
+ if request.method == 'POST':
+    name=request.POST.get("name")
+    price=request.POST.get("price")
+    image=request.FILES["image"]
+    photo = Photo(image=image,name=name,price=price)
+    photo.save()
+    return render(request, 'upload.html')
+ return render(request, 'upload.html')
+
+def allphotos(request):
+    a = Photo.objects.all()
+    d={"all": a}
+    return render(request, 'contact.html', d)
+
+def register(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        age = request.POST.get('age')
+        demotable.objects.create(name=name, age=age)
+        return redirect('view')
+    return render(request, 'register.html')
+
+def login(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        age = request.POST.get('age')
+        if demotable.objects.filter(name=name, age=age).exists():
+            return redirect('view')
+        else:
+            return render(request, 'login.html', {'error': 'Invalid credentials'})
+    return render(request, 'login.html')
+
+
+
+def view(request):
+    students = demotable.objects.all()
+    return render(request, 'view.html', {'students': students})
+
+from django.contrib.auth.models import User 
+from django.contrib.auth import authenticate, login, logout 
+ 
+def register(request): 
+    if request.method == "POST": 
+        username = request.POST['username'] 
+        password = request.POST['password'] 
+ 
+        User.objects.create_user( 
+            username=username, 
+            password=password 
+        ) 
+ 
+        return redirect(user_login) 
+ 
+    return render(request, 'register.html')
+
+def user_login(request): 
+    if request.method == "POST": 
+        username = request.POST['username'] 
+        password = request.POST['password'] 
+ 
+        user = authenticate( 
+            request, 
+            username=username, 
+            password=password 
+        ) 
+ 
+        if user is not None: 
+            login(request, user) 
+            return redirect(allphotos) 
+ 
+    return render(request, 'login.html') 
+
+def user_logout(request): 
+    logout(request) 
+    return redirect(user_login)
+
+
+def addtocards(request,cid,pid):
+    p=Photo.objects.get(id=pid)
+    addtocard.objects.create(cid=cid,name=p.name,price=p.price)
+    return redirect(allphotos)
+
+def viewcards(request):
+    p=addtocard.objects.filter(cid=request.user.id)
+    d={"all":p}
+    return render(request,"cards.html",d)
 
 
 

@@ -1,3 +1,16 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import demotable
+
+
+admin.site.register(demotable)
+
+
+
+
+
+
+
+
+
+
